@@ -7,10 +7,13 @@ void foo(){
 }
 
 int main(){
-    log.println("teste", STATUS::INFO);
-    log.println("testewarn", STATUS::WARN);
-    log.println("penis", STATUS::ERROR);
-    log.println("femboy", STATUS::DEBUG);
+    log.println("usefull info", STATUS::INFO);
+    log.println("warningggggggggg", STATUS::WARN);
+    /*in error case if the executable is on the same dir as src files,
+    hes gonna print the exact line in terminal*/
+    log.println("CRITICAL ERROR", STATUS::ERROR);
+    log.println("check this out", STATUS::DEBUG);
+    log.println("unkown", STATUS::UNKNOWN);
     foo();
     return 0;
 }

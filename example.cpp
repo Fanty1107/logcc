@@ -16,6 +16,7 @@ int main(){
     log.println("CRITICAL ERROR", STATUS::ERROR);
     log.println("check this out", STATUS::DEBUG);
     log.println("unkown", STATUS::UNKNOWN);
+    log.println("UNKOWN STATS");
     foo();
     return 0;
 }

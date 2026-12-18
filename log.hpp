@@ -24,6 +24,7 @@ namespace fy {
     };
     class Log_handler{
         private:
+            STATUS global_status = STATUS::DEBUG;
             void info_format(const std::string_view& message);
             void debug_format(const std::string_view& message, const std::source_location& loc);
             void warn_format(const std::string_view& message, const std::string_view func_name);
@@ -31,10 +32,13 @@ namespace fy {
             void unknown_fomat(const std::source_location& loc);
             std::string change_color(const std::string_view& text, RGB color);
         public:
+            //TODO: add a non-verbose output for log check in comptime
             bool verbose;
             std::string get_line(const std::string_view& file_name, const uint_least32_t num_line);
             void println(const std::string_view& message, STATUS stat,
                     const std::source_location& loc = std::source_location::current());
+            void println(const std::string_view& message,
+                const std::source_location& loc = std::source_location::current());
     };
 }
 

@@ -87,7 +87,7 @@ namespace fy {
             return;
         }
         trim(line);
-        std::string text = std::format("\n\tLine : {} => {} \n\n", loc.line(), line);
+        std::string text = std::format("\n\tLine : {} => {} \n", loc.line(), line);
         std::println(stderr, "{}", change_color(text, red));
     }
     void Log_handler::debug_format(const std::string_view &message, const std::source_location &loc){
@@ -110,6 +110,29 @@ namespace fy {
     //WARN: funtion_name [message]
     //ERROR: file_name line:collum func_name => [message]\n actual line| i can get the line of the file for printing
     //DEBUG: file_name line:collum func_name => [message]
+    void Log_handler::println(const std::string_view &message, const std::source_location &loc){
+        switch (global_status) {
+            case STATUS::INFO: info_format(message);
+                    break;
+            case STATUS::WARN: {
+                    std::string text = change_color(message, yellow);
+                    warn_format(text, loc.function_name());
+                    break;
+                }
+            case STATUS::ERROR:{
+                    std::string text = change_color(message, red);
+                    error_format(text, loc);
+                    break;
+                }
+            case STATUS::DEBUG: {
+                    std::string text = change_color(message, green);
+                    debug_format(text, loc);
+                    break;
+                }
+            case STATUS::UNKNOWN: unknown_fomat(loc);
+                break;
+        }
+    }
     void Log_handler::println(const std::string_view& message,STATUS stat ,const std::source_location& loc){
         switch (stat) {
             case STATUS::INFO: info_format(message);

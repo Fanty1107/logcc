@@ -39,6 +39,7 @@ namespace fy {
                     const std::source_location& loc = std::source_location::current());
             void println(const std::string_view& message,
                 const std::source_location& loc = std::source_location::current());
+            void set_status(STATUS);
     };
 }
 

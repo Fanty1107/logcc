@@ -15,6 +15,9 @@ namespace fy {
     const RGB cyan(50,128,128);
     const RGB green(0,255,0);
 
+    void Log_handler::set_status(STATUS st){
+        global_status = st;
+    }
     constexpr STATUS stats_from_string(std::string level) noexcept {
         transform(level.begin(), level.end(), level.begin(), ::toupper);
         if (level.compare("DEBUG") == 0) {

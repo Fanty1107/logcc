@@ -22,4 +22,8 @@
 [UNKNOWN]: check this line: 18 in example.cpp => log.println("unkown", STATUS::UNKNOWN);
 [DEBUG]: Func = int main() |19:16| => DEBUG STATS	(File example.cpp)
 [ERROR]: Func = int main() |21:16| => ERROR STATS	(File example.cpp)
+
+	Line : 21 => log.println("ERROR STATS");
+
+[DEBUG]: Func = void foo() |8:16| => from foo	(File example.cpp)
 ```

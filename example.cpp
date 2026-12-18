@@ -1,7 +1,9 @@
 #include "log.hpp"
 
 using namespace fy;
+
 static Log_handler log;
+
 void foo(){
     log.println("from foo", STATUS::DEBUG);
 }

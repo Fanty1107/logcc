@@ -1,10 +1,14 @@
 #include "log.hpp"
 #include <format>
+#include <print>
 #include <iostream>
 #include <filesystem>
 #include <fstream>
 #include <algorithm>
 #include <cctype>
+
+#define INT_CAST(value) static_cast<int>(value)
+
 namespace fy {
     const RGB red(255,0,0);
     const RGB yellow(255,255,0);
@@ -41,22 +45,9 @@ namespace fy {
         rtrim(s);
         ltrim(s);
     }
-    void Log_handler::print_rgb(const std::string_view &text, const RGB& color){
-        std::cerr << "\033[38;2;"
-                      << static_cast<int>(color.r) << ";"
-                      << static_cast<int>(color.g) << ";"
-                      << static_cast<int>(color.b) << "m"
-                      << text << "\033[0m";
-    }
-    std::string Log_handler::change_color_message(const std::string_view& text,STATUS level){
-        switch (level) {
-            case STATUS::DEBUG: return std::format("\033[38;2;0;255;0m{}\033[0m", text);
-            case STATUS::ERROR: return std::format("\033[38;2;255;0;0m{}\033[0m", text);
-            case STATUS::INFO: return std::format("\033[38;2;50;128;128m{}\033[0m", text);
-            case STATUS::WARN: return std::format("\033[38;2;255;255;0m{}\033[0m", text);
-            default:
-                return "";
-        }
+    std::string Log_handler::change_color(const std::string_view &text, RGB color){
+        return std::format("\033[38;2;{};{};{}m{}\033[0m",
+            INT_CAST(color.r), INT_CAST(color.g), INT_CAST(color.b), text);
     }
     std::string Log_handler::get_line(const std::string_view &file_name, const uint_least32_t num_line){
         std::ifstream file{std::filesystem::path(file_name)};
@@ -77,43 +68,43 @@ namespace fy {
         return std::string{};
     }
     void Log_handler::info_format(const std::string_view& message){
-        print_rgb("[INFO]: ", cyan);
-        std::cout << message << '\n';
+        std::string info = change_color("[INFO]:", cyan);
+        std::println(stdout, "{} {}",
+            change_color("[INFO]:", cyan), message);
     }
     void Log_handler::warn_format(const std::string_view &message, const std::string_view func_name){
-        print_rgb("[WARN]: ", yellow);
-        std::cerr << "Func = " << func_name << " => " << message << '\n';
+        std::println(stderr, "{} Func = {} => {}",
+            change_color("[WARN]:", yellow), func_name, message);
     }
     void Log_handler::error_format(const std::string_view &message, const std::source_location &loc){
-        print_rgb("[Error]:", red);
-        std::cerr <<" Func = " << loc.function_name() << " |"<<
-            loc.line() << ":" << loc.column() <<"| => "<< message <<
-            "\t(File " << loc.file_name() << ") \n";
+        std::string err = change_color("[ERROR]:", red);
+
+        std::println(stderr, "{} Func = {} |{}:{}| => {}\t(File {})",
+            err, loc.function_name(), loc.line(), loc.column(), message, loc.file_name());
+
         std::string line = get_line(loc.file_name(), loc.line() - 1);
         if (line.empty()) {
             return;
         }
         trim(line);
         std::string text = std::format("\n\tLine : {} => {} \n\n", loc.line(), line);
-        print_rgb(text, red);
+        std::println(stderr, "{}", change_color(text, red));
     }
     void Log_handler::debug_format(const std::string_view &message, const std::source_location &loc){
-        print_rgb("[DEBUG]: ", green);
-        std::cerr << "Func = " << loc.function_name() << " |"<<
-            loc.line() << ":" << loc.column() <<"| => "<< message <<
-            "\t(File " << loc.file_name() << ") \n";
+       // print_rgb("[DEBUG]: ", green);
+        std::println(stderr, "{} Func = {} |{}:{}| => {}\t(File {})",
+            change_color("[DEBUG]:", green),
+            loc.function_name(), loc.line(), loc.column(), message, loc.file_name());
     }
     void Log_handler::unknown_fomat(const std::source_location& loc){
         std::string line = get_line(loc.file_name(), loc.line() - 1);
         if (line.empty()) {
-            std::cerr << "[UNKNOWN]: "  << "Func = " << loc.function_name()<< " |"
-                << loc.line() << ":" << loc.column() << "|"
-                << "\t(File "<< loc.file_name() <<")\n";
+            std::println(stderr, "[UNKNOWN]: Func = {} |{}:{}|\t(File {})",
+                loc.function_name(), loc.line(), loc.column(), loc.file_name());
             return;
         }
-        std::cerr << "[UNKNOWN]: check this line: "<< loc.line() << " in " << loc.file_name()<<" => ";
         trim(line);
-        std::cerr << line << '\n';
+        std::println("[UNKNOWN]: check this line: {} in {} => {}", loc.line(), loc.file_name(), line);
     }
     //INFO: [message]
     //WARN: funtion_name [message]
@@ -121,23 +112,20 @@ namespace fy {
     //DEBUG: file_name line:collum func_name => [message]
     void Log_handler::println(const std::string_view& message,STATUS stat ,const std::source_location& loc){
         switch (stat) {
-            case STATUS::INFO: {
-                    std::string text = change_color_message(message, STATUS::INFO);
-                    info_format(text);
+            case STATUS::INFO: info_format(message);
                     break;
-                }
             case STATUS::WARN: {
-                    std::string text = change_color_message(message, STATUS::WARN);
+                    std::string text = change_color(message, yellow);
                     warn_format(text, loc.function_name());
                     break;
                 }
             case STATUS::ERROR:{
-                    std::string text = change_color_message(message, STATUS::ERROR);
+                    std::string text = change_color(message, red);
                     error_format(text, loc);
                     break;
                 }
             case STATUS::DEBUG: {
-                    std::string text = change_color_message(message, STATUS::DEBUG);
+                    std::string text = change_color(message, green);
                     debug_format(text, loc);
                     break;
                 }
